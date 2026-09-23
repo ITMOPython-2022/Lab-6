@@ -1,88 +1,114 @@
-class File:
-    className = 'File'
-    objectsCount = 0
+class Employee:
+    def __init__(self, work_hours, hourly_rate, bonus_coefficient):
+        self.work_hours = work_hours
+        self.hourly_rate = hourly_rate
+        self.bonus_coefficient = bonus_coefficient
 
-    def __init__(self, name, kbs, type):
-        self._name = name
-        self._kbs = kbs
-        self._type = type
-        File.objectsCount = File.objectsCount + 1
+    def salary(self):
+        return self.work_hours * self.hourly_rate
 
-    def get_name(self):
-        return self._name
+    def bonus(self):
+        return self.salary() * self.bonus_coefficient
 
-    def set_name(self, n):
-        self._name = n
-
-    def get_kbs(self):
-        return self._kbs
-
-    def set_kbs(self, kbs):
-        if kbs > 0:
-            self._kbs = kbs
-        else:
-            self._kbs = 0.1
-
-    def type(self):
-        return self._type
+    def salary_per_hour(self):
+        return self.salary() / self.work_hours
 
     def info(self):
-        print(self._name)
-        print(f"Размер: {self._kbs} кб")
-        print(f'Формат: {self._type}')
+        print(f"Hours: {self.work_hours}")
+        print(f"Hourly rate: {self.hourly_rate}")
+        print(f"Bonus coefficient: {self.bonus_coefficient}")
+        print(f"Salary: {self.salary():.2f}")
+        print(f"Bonus: {self.bonus():.2f}")
+        print(f"Salary per hour: {self.salary_per_hour():.2f}")
 
-    def kbsToBytes(self):
-        print(f'Размер в байтах: {self._kbs * 1024}')
+    def __add__(self, other):
+        if type(self) is not type(other):
+            raise TypeError("Only employees of the same class can be added")
+
+        return type(self)(
+            self.work_hours + other.work_hours,
+            (self.hourly_rate + other.hourly_rate) / 2,
+            (self.bonus_coefficient + other.bonus_coefficient) / 2,
+        )
 
 
-class Image(File):
-    className = 'Image'
+class SeniorEmployee(Employee):
+    def __init__(self, work_hours, hourly_rate, bonus_coefficient, projects_count):
+        super().__init__(work_hours, hourly_rate, bonus_coefficient)
+        self.projects_count = projects_count
 
-    def __init__(self, name, kbs, type, height, width):
-        super().__init__(name, kbs, type)
-        self.height = height
-        self.width = width
+    def bonus(self):
+        return super().bonus() + self.projects_count * 5000
 
-    def set_height(self, height):
-        if height > 0:
-            self.height = height
-        else:
-            self.height = 1
-
-    def set_width(self, width):
-        if width > 0:
-            self.width = width
-        else:
-            self.width = 1
+    def salary_per_hour(self):
+        return (self.salary() + self.bonus()) / self.work_hours
 
     def info(self):
+        print("Senior employee")
         super().info()
-        print(f'Тип: {Image.className}')
-        print(f"Высота (пкс): {self.height}")
-        print(f'Ширина (пкс): {self.width}')
+        print(f"Projects count: {self.projects_count}")
 
-    def amount(self):
-        print(f'Площадь в пикселях: {self.height * self.width}')
+    def __add__(self, other):
+        if type(self) is not type(other):
+            raise TypeError("Only employees of the same class can be added")
 
-    def __eq__(self, other):
-        return self.height == other.height and self.width == other.width
+        return SeniorEmployee(
+            self.work_hours + other.work_hours,
+            (self.hourly_rate + other.hourly_rate) / 2,
+            (self.bonus_coefficient + other.bonus_coefficient) / 2,
+            self.projects_count + other.projects_count,
+        )
 
 
-b = File("Объект класса " + File.className, 11, 'TXT')
-b.info()
-b.kbsToBytes()
+class Director(Employee):
+    def __init__(self, work_hours, hourly_rate, bonus_coefficient, departments_count):
+        super().__init__(work_hours, hourly_rate, bonus_coefficient)
+        self.departments_count = departments_count
 
-print('\n')
+    def bonus(self):
+        return super().bonus() + self.departments_count * 15000
 
-im = Image('background.jpg', 44.1, 'JPG', 800, 600)
-im2 = Image('new_background.jpg', 42.8, 'JPG', 800, 600)
+    def salary_per_hour(self):
+        return (self.salary() + self.bonus()) / self.work_hours
 
-im.amount()
-im.kbsToBytes()
+    def info(self):
+        print("Director")
+        super().info()
+        print(f"Departments count: {self.departments_count}")
 
-if (im == im2) is True:
-    print(f'{im.get_name()} и {im2.get_name()} равны.')
-else:
-    print(f'{im.get_name()} и {im2.get_name()} не равны.')
+    def __add__(self, other):
+        if type(self) is not type(other):
+            raise TypeError("Only employees of the same class can be added")
 
-print(f'Objects count: {File.objectsCount}')
+        return Director(
+            self.work_hours + other.work_hours,
+            (self.hourly_rate + other.hourly_rate) / 2,
+            (self.bonus_coefficient + other.bonus_coefficient) / 2,
+            self.departments_count + other.departments_count,
+        )
+
+
+def main():
+    employee = Employee(160, 600, 0.15)
+    senior = SeniorEmployee(168, 900, 0.25, 3)
+    director = Director(176, 1500, 0.35, 2)
+    second_senior = SeniorEmployee(150, 850, 0.2, 2)
+
+    print("Lab 6. Variant 10")
+    print("Base employee")
+    employee.info()
+    print()
+
+    senior.info()
+    print()
+
+    director.info()
+    print()
+
+    combined_senior = senior + second_senior
+    print("Result of SeniorEmployee + SeniorEmployee")
+    combined_senior.info()
+
+
+if __name__ == "__main__":
+    main()
